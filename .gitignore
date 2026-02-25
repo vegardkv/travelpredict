@@ -140,13 +140,11 @@ cython_debug/
 # Project specific
 data/
 processed/
-deviations/
 refined/
 from-do/
 archive-processed/
 
 # Keep important CSV files but ignore timestamped ones
-deviations_*.csv
 entur_data_*.json
 
 # IDE
