@@ -1,3 +1,5 @@
+from pandas.errors import EmptyDataError
+
 from entur_collector.models import EnturData
 import os
 import json
@@ -80,15 +82,20 @@ def find_deviations():
 
 def read_deviations():
     dfs = [
-        _parse_deviations_csv(fn)
+        parsed_df
         for fn in Path(DEVIATIONS_DIR).glob('*.csv')
+        if (parsed_df := _parse_deviations_csv(fn)) is not None
     ]
     df = pd.concat(dfs, ignore_index=True)
     return df
 
 
-def _parse_deviations_csv(file_path) -> pd.DataFrame:
-    df = pd.read_csv(file_path, parse_dates=['aimed_arrival'])
+def _parse_deviations_csv(file_path) -> pd.DataFrame | None:
+    try:
+        df = pd.read_csv(file_path, parse_dates=['aimed_arrival'])
+    except EmptyDataError:
+        print(f"Warning: {file_path} is empty and will be skipped.")
+        return None
     df = df[df.line_id == ROUTE_LINE_ID]
     df['expected_delay'] = pd.to_timedelta(df['expected_delay'])
     df['day_of_week'] = df['aimed_arrival'].dt.dayofweek
